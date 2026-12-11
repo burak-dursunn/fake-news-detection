@@ -34,6 +34,12 @@ async def run_cases(root: Path):
             print('STATUS:', retrieval.status, '| METHOD:', retrieval.ranking_method)
             if retrieval.status == 'reranker_unavailable':
                 print(retrieval.warning)
+            if retrieval.coverage:
+                check = retrieval.coverage
+                print('COVERAGE:', check.status, '| passages:', len(check.checks))
+                print('Missing names / numbers / dates:', check.missing_names,
+                      check.missing_numbers, check.missing_dates)
+                print('Other dates (review context):', check.other_full_dates)
             for fetch in retrieval.fetch_report:
                 print(fetch.status, fetch.reason or '', fetch.url)
             for label, evidence in [('EMBEDDING ONLY', retrieval.embedding_only_evidence),
@@ -56,9 +62,9 @@ async def run_cases(root: Path):
             report['error_type'] = type(error).__name__
             print('Case failed:', type(error).__name__, flush=True)
         reports.append(report)
-    return {'schema_version': 4, 'retrieved_at': datetime.now(timezone.utc).isoformat(),
+    return {'schema_version': 5, 'retrieved_at': datetime.now(timezone.utc).isoformat(),
             'embedding_model': selector.model_name, 'reranker_model': reranker.model_name,
-            'settings': {'candidate_pool_size': 20, 'top_k': 5,
+            'settings': {'candidate_pool_size': 20, 'top_k': 5, 'coverage_limit': 10,
                          'reranker_max_length': reranker.max_length, 'reranker_batch_size': reranker.batch_size},
             'cases': reports,
             'note': 'Both rankings use the same fetched candidate pool. Cosine and raw reranker logits are different relevance scores, not truth probabilities. Rank movement is not proof of improved quality. First rerank time includes model loading. Scenario names are test intentions, not verdicts. Synthetic case is invented.'}

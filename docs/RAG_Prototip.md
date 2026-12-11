@@ -1,5 +1,36 @@
 # Kanıta dayalı doğrulama prototipi
 
+## İlk 10 adayın kapsam kontrolü (v5)
+
+Colab ve `/retrieve` aynı `coverage` alanını üretir. Reranker sırasındaki ilk
+10 metin incelenir. Eski ilk 5 listeleri ve `max_sources` sınırı korunur.
+Reranker kapalıysa mevcut embedding seçimleri incelenir. Model hatasında
+kapsam boş bırakılır. Bu deney gerçeklik kararı vermez ve /verify için
+gönderilen paragraf sayısını değiştirmez.
+
+| Durum | Anlamı |
+| --- | --- |
+| missing_details | En az bir ad veya sayı bulunamadı |
+| date_review | İddiadaki tarih bulunamadı |
+| negation_review | İddiada olumsuz ifade var |
+| markers_found | Aranan ifadeler havuzda geçti |
+| no_markers | Kurallar izlenecek ifade çıkaramadı |
+| no_passages | İncelenecek metin yok |
+
+İlk uygun durum gösterilir. Ayrıntı alanları diğer eksikleri de korur.
+`checks` her paragrafı sırası ve kimliğiyle gösterir. Farklı metinlerde geçen
+ifadeler farklı olaylarla ilgili olabilir. İngilizce büyük harf, sayı ve
+takvim kuralları eş anlamları, takma adları veya tüm tarih biçimlerini
+yakalayamaz. Yayın tarihi kullanılmaz. Başka bir tarihin bulunması tek
+başına çelişki sayılmaz. Olumsuzluk denetimi yalnız iddiadaki sözcüklere bakar.
+
+Kayıtlı v4 veya v5 sonuçlarını çevrimdışı incelemek için proje kökünde
+`python -m scripts.replay_coverage rag_reranker_comparison.json` çalıştırın.
+Çıktı `artifacts/coverage/replay.json` yoluna yazılır. Yeni Colab deneyi
+`rag_coverage_result.json` üretir. Önceki RRF deneyi yalnız etiketlenen
+orijinal kayıtla `python scripts/compare_mpox_rrf.py rag_reranker_comparison.json`
+komutuyla tekrarlanabilir.
+
 Bu modül, mevcut haber sınıflandırıcısından bağımsızdır. `/predict` yalnızca
 eğitim verisindeki dil örüntülerine göre bir sınıf tahmini yaparken, `/verify`
 bir iddiayı seçilmiş kaynaklardan bulduğu kanıtlarla değerlendirir.

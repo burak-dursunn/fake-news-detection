@@ -72,6 +72,27 @@ class FetchOutcome(BaseModel):
     reason: str | None = None
 
 
+class PassageCheck(BaseModel):
+    rank: int
+    passage_id: str | None
+    matched_names: list[str]
+    matched_numbers: list[str]
+    dates: list[str]
+
+
+class Coverage(BaseModel):
+    status: str
+    negation_review: bool
+    names: list[str]
+    numbers: list[str]
+    dates: list[str]
+    missing_names: list[str]
+    missing_numbers: list[str]
+    missing_dates: list[str]
+    other_full_dates: list[str]
+    checks: list[PassageCheck]
+
+
 class RetrievalResponse(BaseModel):
     claim: str
     status: str
@@ -87,5 +108,5 @@ class RetrievalResponse(BaseModel):
     embedding_only_evidence: list[EvidenceChunk] = Field(default_factory=list)
     reranked_evidence: list[EvidenceChunk] = Field(default_factory=list)
     reranked_candidates: list[EvidenceChunk] = Field(default_factory=list)
+    coverage: Coverage | None = None
     rerank_seconds: float | None = None
-

@@ -4,6 +4,7 @@ import asyncio
 from time import perf_counter
 from datetime import datetime, timezone
 
+from .coverage import analyze_coverage
 from .extract import ExtractionError
 from .rerank import RerankerError
 from .schemas import (VerificationRequest, VerificationResponse,
@@ -76,6 +77,8 @@ class VerificationService:
         response.embedding_only_evidence = baseline
         response.reranked_evidence = reranked
         response.reranked_candidates = ranked
+        if not embedding_error and not rerank_error:
+            response.coverage = analyze_coverage(request.claim, ranked or candidates)
         response.rerank_seconds = rerank_seconds
         if rerank_error:
             response.warning = rerank_error + '; evidence contains embedding-only fallback, not reranked output.'
