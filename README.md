@@ -1,5 +1,28 @@
 # 🔍 Fake News Detection with Transformer Models
 
+## RAG doğrulama prototipi (rag-prototype dalı)
+
+`POST /verify`, İngilizce ve tek bir doğrulanabilir iddiayı seçilmiş güvenilir
+kaynaklarda Tavily ile arar; bulunan sayfalardan ilgili pasajları seçer ve DeepSeek ile
+yalnız bu kanıtlara dayalı bir karar üretir. Mevcut `/predict` sınıflandırma
+endpoint'i bundan bağımsızdır.
+
+Kurulum için `.env.example` dosyasını `.env` olarak kopyalayın ve anahtarları
+yerleştirin. Tavily araması `configs/verification_sources.json` içindeki
+güvenilir alan adlarıyla sınırlandırılır; sonuçlar uygulama içinde tekrar
+allow-list filtresinden geçirilir. Arama sağlayıcısı `src/verification/search.py`
+içinde ayrık tutulduğu için ileride değiştirilebilir.
+
+Örnek istek:
+
+```json
+POST /verify
+{"claim": "The World Health Organization declared a global emergency for X.", "max_sources": 5}
+```
+
+Yanıt; `supported`, `refuted` veya `insufficient_evidence` kararı, kısa
+gerekçe, kaynak numaraları ve DeepSeek'e gönderilen kanıt pasajlarını içerir.
+
 Aktif ilk deney: yalnızca **ISOT**, temel DistilBERT modeli, 256 token, 2 epoch.
 WELFake deneyleri arşiv olarak korunur; yeni eğitime katılmaz.
 Sonraki aşama AVeriTeC üzerinde kanıt arama ve kaynaklı açıklama (RAG) olacaktır.

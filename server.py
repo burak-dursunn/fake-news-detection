@@ -3,11 +3,14 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, field_validator
-import torch
-from transformers import RobertaTokenizer, RobertaForSequenceClassification
 import uvicorn
 import os
 import logging
+
+from src.verification.factory import build_verification_service
+from src.verification.schemas import VerificationRequest
+from src.verification.search import SearchProviderError
+from src.verification.deepseek import VerificationModelError
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -32,6 +35,7 @@ app.add_middleware(
 MODEL_PATH = './models/roberta_fake_news'
 model = None
 tokenizer = None
+verification_service = build_verification_service()
 
 def load_model():
     global model, tokenizer
@@ -40,6 +44,7 @@ def load_model():
         return False
 
     logger.info("Loading model for API...")
+    from transformers import RobertaTokenizer, RobertaForSequenceClassification
     tokenizer = RobertaTokenizer.from_pretrained(MODEL_PATH)
     model = RobertaForSequenceClassification.from_pretrained(MODEL_PATH)
     model.eval()
@@ -58,7 +63,12 @@ class NewsRequest(BaseModel):
 
 @app.on_event("startup")
 async def startup_event():
-    if not load_model():
+    try:
+        loaded = load_model()
+    except Exception:
+        loaded = False
+        logger.warning('Classifier unavailable; retrieval remains available.')
+    if not loaded:
         logger.warning("Server started without model. /predict endpoint will return errors.")
 
 @app.post("/predict")
@@ -70,6 +80,7 @@ async def predict(request: NewsRequest):
         )
     
     try:
+        import torch
         inputs = tokenizer(
             request.text,
             return_tensors="pt",
@@ -98,6 +109,32 @@ async def predict(request: NewsRequest):
     except Exception as e:
         logger.error(f"Prediction error: {e}")
         raise HTTPException(status_code=500, detail="An error occurred during prediction.")
+
+
+@app.post('/retrieve')
+async def retrieve_evidence(request: VerificationRequest):
+    """Retrieve passages without calling the verification LLM."""
+    try:
+        return await verification_service.retrieve(request)
+    except SearchProviderError as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error
+    except Exception:
+        logger.exception('Retrieval failed')
+        raise HTTPException(status_code=500, detail='Retrieval failed; inspect server logs.')
+
+
+@app.post("/verify")
+async def verify_claim(request: VerificationRequest):
+    """Verify one English factual claim against retrieved trusted-source evidence."""
+    try:
+        return await verification_service.verify(request)
+    except (SearchProviderError, VerificationModelError) as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    except Exception:
+        logger.exception("Verification error")
+        raise HTTPException(status_code=500, detail="An unexpected verification error occurred.")
 
 @app.get("/health")
 async def health_check():

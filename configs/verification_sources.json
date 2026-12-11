@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "description": "Trusted English-language evidence sources for the RAG prototype.",
+  "sources": [
+    {"name": "Reuters", "domain": "reuters.com", "kind": "news"},
+    {"name": "Associated Press", "domain": "apnews.com", "kind": "news"},
+    {"name": "BBC", "domain": "bbc.com", "kind": "news"},
+    {"name": "World Health Organization", "domain": "who.int", "kind": "official"},
+    {"name": "US Centers for Disease Control and Prevention", "domain": "cdc.gov", "kind": "official"},
+    {"name": "UK Government", "domain": "gov.uk", "kind": "official"},
+    {"name": "FactCheck.org", "domain": "factcheck.org", "kind": "fact_check"},
+    {"name": "PolitiFact", "domain": "politifact.com", "kind": "fact_check"},
+    {"name": "Full Fact", "domain": "fullfact.org", "kind": "fact_check"}
+  ]
+}
