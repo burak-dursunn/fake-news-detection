@@ -1,8 +1,9 @@
-"""Freeze a grouped Researcher split from the existing, locally cleaned JSONL files.
+"""Rebuild the Researcher JSONLs and optional Colab backup from the pinned selection.
 
-Run from the project root after preparing extraction_en_v1 and flan_v2.
-Colab only reconstructs this selection, so it does not need those local files.
+Run python scripts/package_researcher.py with ftfy and tokenizers installed.
+Only --freeze needs the original cleaned extraction_en_v1 and flan_v2 files.
 """
+import argparse
 from collections import Counter, defaultdict
 from hashlib import sha256
 import json
@@ -71,14 +72,12 @@ def holdout(plan):
     raise ValueError("Cannot reach grouped validation sizes")
 
 
-def prepare():
+def freeze(tokenizer, cache):
     extraction = read("extraction_en_v1/train.jsonl")
     base = Path("flan_v2/researcher")
     windows = read(base / "claim_extraction.jsonl")
     queries = read(base / "query_generation.jsonl")
     groups = groups_for(extraction, queries)
-    tokenizer = Tokenizer.from_file(str(rd.fetch(DATA / "flan_cache/flan-t5-base-7bcac57.json", *rd.TOKENIZER)))
-    cache = CACHE / "raw"
     dc = json.loads(rd.fetch(cache / "dce.json", *rd.SOURCES["dce.json"]).read_bytes())
     plan = dict(version=1, xclaim=[], dce=[], averitec=[])
     expected = {}
@@ -114,15 +113,32 @@ def prepare():
     plan["validation_groups"] = holdout(plan)
     splits = rd.build(plan, cache)
     plan["sha256"] = {s: sha256(rd.serialize(rows)).hexdigest() for s, rows in splits.items()}
-    rd.validate(splits, plan)
     for rows in splits.values():
         for row in rows:
             original = expected.pop(row["id"])
             rd.require((row["input"], row["output"]) == original, "Reconstruction mismatch " + row["id"])
+    rd.require(not expected, "Missing selected samples")
+    return splits, plan
+
+
+def prepare():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--freeze", action="store_true",
+                        help="Regenerate the selection from local cleaned data, then update notebook pins if changed")
+    args = parser.parse_args()
+    tokenizer = Tokenizer.from_file(str(rd.fetch(DATA / "flan_cache/flan-t5-base-7bcac57.json", *rd.TOKENIZER)))
+    cache = CACHE / "raw"
+    if args.freeze:
+        splits, plan = freeze(tokenizer, cache)
+    else:
+        plan = json.loads(PLAN.read_bytes())
+        splits = rd.build(plan, cache)
+    rd.validate(splits, plan)
+    for rows in splits.values():
+        for row in rows:
             for text, limit in [(rd.prompt(row["task"], row["input"]), 512), (rd.target(row["output"]), 256)]:
                 ids = tokenizer.encode(text).ids
                 rd.require(len(ids) <= limit and tokenizer.token_to_id("<unk>") not in ids, "Token error " + row["id"])
-    rd.require(not expected, "Missing selected samples")
     dest = DATA / "researcher_v1"
     dest.mkdir(exist_ok=True)
     with ZipFile(CACHE / "researcher_v1.zip", "w", ZIP_DEFLATED) as archive:
@@ -130,7 +146,8 @@ def prepare():
             data = rd.serialize(rows)
             (dest / f"{split}.jsonl").write_bytes(data)
             archive.writestr(f"{split}.jsonl", data)
-    PLAN.write_bytes((json.dumps(plan, separators=(",", ":")).replace("],[", "],\n[") + "\n").encode())
+    if args.freeze:
+        PLAN.write_bytes((json.dumps(plan, separators=(",", ":")).replace("],[", "],\n[") + "\n").encode())
     print(PLAN, dest)
 
 
