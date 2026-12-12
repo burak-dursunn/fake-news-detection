@@ -1,6 +1,7 @@
 # Data files and generated experiment artifacts (too large for git)
 *.csv
 artifacts/
+data/averitec/
 outputs/
 checkpoints/
 wandb/
