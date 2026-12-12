@@ -1,0 +1,807 @@
+{
+  "schema_version": 1,
+  "language": "en",
+  "purpose": "Exploratory retrieval evaluation. Intent labels are construction notes, not verified truth labels. Invented claims were created for testing. All verdicts require source review.",
+  "cases": [
+    {
+      "case_id": "diverse_001",
+      "category": "space",
+      "test_intent": "reference",
+      "claim": "Apollo 11 landed on the Moon in July 1969.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_002",
+      "category": "space",
+      "test_intent": "reference",
+      "claim": "Venus rotates in the opposite direction to Earth.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_003",
+      "category": "space",
+      "test_intent": "date_change",
+      "claim": "The James Webb Space Telescope launched on 25 December 2020.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_004",
+      "category": "space",
+      "test_intent": "number_change",
+      "claim": "Mars has four natural moons.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_005",
+      "category": "space",
+      "test_intent": "entity_change",
+      "claim": "The European Space Agency operated the Voyager 1 spacecraft at its launch.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_006",
+      "category": "space",
+      "test_intent": "negation",
+      "claim": "Mercury does not have a solid surface.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_007",
+      "category": "space",
+      "test_intent": "scope",
+      "claim": "Every planet in the Solar System has at least one moon.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_008",
+      "category": "space",
+      "test_intent": "paraphrase",
+      "claim": "A day on Venus lasts longer than a Venusian year when measured by its rotation period.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_009",
+      "category": "space",
+      "test_intent": "invented",
+      "claim": "NASA launched the Aurora Compass 318 mission to collect ice from Mercury in March 2023.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_010",
+      "category": "space",
+      "test_intent": "invented",
+      "claim": "ESA approved the Blue Orchard programme to grow wheat on Titan in September 2022.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_011",
+      "category": "science",
+      "test_intent": "reference",
+      "claim": "The chemical symbol for gold is Au.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_012",
+      "category": "science",
+      "test_intent": "reference",
+      "claim": "Marie Curie received Nobel Prizes in two different scientific fields.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_013",
+      "category": "science",
+      "test_intent": "date_change",
+      "claim": "The neutron was discovered in 1922.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_014",
+      "category": "science",
+      "test_intent": "number_change",
+      "claim": "A carbon atom has eight protons.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_015",
+      "category": "science",
+      "test_intent": "entity_change",
+      "claim": "Isaac Newton discovered penicillin.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_016",
+      "category": "science",
+      "test_intent": "negation",
+      "claim": "Sound cannot travel through liquid water.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_017",
+      "category": "science",
+      "test_intent": "scope",
+      "claim": "All metals are magnetic at room temperature.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_018",
+      "category": "science",
+      "test_intent": "paraphrase",
+      "claim": "The speed of light in a vacuum is independent of the motion of its source.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_019",
+      "category": "science",
+      "test_intent": "invented",
+      "claim": "CERN announced the discovery of the amberon particle in June 2021.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_020",
+      "category": "science",
+      "test_intent": "invented",
+      "claim": "The Nobel Foundation created a prize for time-travel engineering in 2019.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_021",
+      "category": "technology",
+      "test_intent": "reference",
+      "claim": "Tim Berners-Lee invented the World Wide Web while working at CERN.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_022",
+      "category": "technology",
+      "test_intent": "reference",
+      "claim": "The original Bitcoin white paper was published under the name Satoshi Nakamoto.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_023",
+      "category": "technology",
+      "test_intent": "date_change",
+      "claim": "Apple introduced the first iPhone in January 2005.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_024",
+      "category": "technology",
+      "test_intent": "number_change",
+      "claim": "An IPv4 address contains 64 bits.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_025",
+      "category": "technology",
+      "test_intent": "entity_change",
+      "claim": "Microsoft originally developed the Linux kernel.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_026",
+      "category": "technology",
+      "test_intent": "negation",
+      "claim": "A QR code cannot store a website address.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_027",
+      "category": "technology",
+      "test_intent": "scope",
+      "claim": "Every website using HTTPS is guaranteed to contain truthful information.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_028",
+      "category": "technology",
+      "test_intent": "paraphrase",
+      "claim": "Open-source software can be inspected through its available source code.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_029",
+      "category": "technology",
+      "test_intent": "invented",
+      "claim": "IBM released the Copper Finch 912 operating system for household refrigerators in 2018.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_030",
+      "category": "technology",
+      "test_intent": "invented",
+      "claim": "The W3C made the dream:// protocol an official web standard in 2020.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_031",
+      "category": "environment",
+      "test_intent": "reference",
+      "claim": "The Montreal Protocol addresses substances that deplete the ozone layer.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_032",
+      "category": "environment",
+      "test_intent": "reference",
+      "claim": "Carbon dioxide is a greenhouse gas.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_033",
+      "category": "environment",
+      "test_intent": "date_change",
+      "claim": "The Paris Agreement was adopted in December 2013.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_034",
+      "category": "environment",
+      "test_intent": "number_change",
+      "claim": "The Paris Agreement sets a goal of limiting warming to well below 5 degrees Celsius above pre-industrial levels.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_035",
+      "category": "environment",
+      "test_intent": "entity_change",
+      "claim": "The World Trade Organization adopted the Kyoto Protocol.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_036",
+      "category": "environment",
+      "test_intent": "negation",
+      "claim": "Melting land-based glaciers do not contribute to sea-level rise.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_037",
+      "category": "environment",
+      "test_intent": "scope",
+      "claim": "Every volcanic eruption causes global temperatures to rise.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_038",
+      "category": "environment",
+      "test_intent": "paraphrase",
+      "claim": "Ocean acidification occurs as seawater absorbs carbon dioxide from the atmosphere.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_039",
+      "category": "environment",
+      "test_intent": "invented",
+      "claim": "UNEP launched Project Glass Meadow 608 to remove all atmospheric methane in one week in 2021.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_040",
+      "category": "environment",
+      "test_intent": "invented",
+      "claim": "The IPCC published an official climate assessment for Atlantis in 2023.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_041",
+      "category": "geography",
+      "test_intent": "reference",
+      "claim": "Canberra is the capital of Australia.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_042",
+      "category": "geography",
+      "test_intent": "reference",
+      "claim": "The Andes mountain range lies in South America.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_043",
+      "category": "geography",
+      "test_intent": "date_change",
+      "claim": "South Sudan became independent in July 2009.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_044",
+      "category": "geography",
+      "test_intent": "number_change",
+      "claim": "Africa has a land border with five other continents.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_045",
+      "category": "geography",
+      "test_intent": "entity_change",
+      "claim": "Mount Kilimanjaro is located in Nepal.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_046",
+      "category": "geography",
+      "test_intent": "negation",
+      "claim": "The Danube does not flow through Vienna.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_047",
+      "category": "geography",
+      "test_intent": "scope",
+      "claim": "Every country crossed by the equator is in Africa.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_048",
+      "category": "geography",
+      "test_intent": "paraphrase",
+      "claim": "The Caspian Sea is an inland body of water with no natural outlet to the ocean.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_049",
+      "category": "geography",
+      "test_intent": "invented",
+      "claim": "The United Nations recognized the Republic of Silver Shoal as a member state in 2020.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_050",
+      "category": "geography",
+      "test_intent": "invented",
+      "claim": "New Zealand renamed Wellington to Copperhaven in a national referendum in 2017.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_051",
+      "category": "history",
+      "test_intent": "reference",
+      "claim": "The Berlin Wall fell in November 1989.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_052",
+      "category": "history",
+      "test_intent": "reference",
+      "claim": "The Magna Carta was sealed in 1215.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_053",
+      "category": "history",
+      "test_intent": "date_change",
+      "claim": "The United Nations was founded in 1935.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_054",
+      "category": "history",
+      "test_intent": "number_change",
+      "claim": "The United States Declaration of Independence originally had 156 signatories.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_055",
+      "category": "history",
+      "test_intent": "entity_change",
+      "claim": "Napoleon Bonaparte was the first president of the United States.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_056",
+      "category": "history",
+      "test_intent": "negation",
+      "claim": "The Titanic did not sink in the North Atlantic Ocean.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_057",
+      "category": "history",
+      "test_intent": "scope",
+      "claim": "All ancient Egyptian pyramids were built during the reign of Tutankhamun.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_058",
+      "category": "history",
+      "test_intent": "paraphrase",
+      "claim": "The printing system developed by Gutenberg used movable metal type.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_059",
+      "category": "history",
+      "test_intent": "invented",
+      "claim": "The Treaty of Violet Harbor ended a war between Iceland and Japan in 1842.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_060",
+      "category": "history",
+      "test_intent": "invented",
+      "claim": "The Roman Senate elected Emperor Lucius Starbridge in AD 117.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_061",
+      "category": "economics",
+      "test_intent": "reference",
+      "claim": "Euro banknotes and coins entered circulation in January 2002.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_062",
+      "category": "economics",
+      "test_intent": "reference",
+      "claim": "The International Monetary Fund was conceived at the Bretton Woods conference.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_063",
+      "category": "economics",
+      "test_intent": "date_change",
+      "claim": "The World Trade Organization began operating in January 1985.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_064",
+      "category": "economics",
+      "test_intent": "number_change",
+      "claim": "A standard US dollar is divided into 1,000 cents.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_065",
+      "category": "economics",
+      "test_intent": "entity_change",
+      "claim": "The Bank of England issues the Canadian dollar.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_066",
+      "category": "economics",
+      "test_intent": "negation",
+      "claim": "Inflation does not reduce purchasing power when nominal income remains unchanged.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_067",
+      "category": "economics",
+      "test_intent": "scope",
+      "claim": "Every member of the European Union used the euro as its currency in January 2020.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_068",
+      "category": "economics",
+      "test_intent": "paraphrase",
+      "claim": "A trade deficit occurs when the value of imports exceeds the value of exports over the same period.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_069",
+      "category": "economics",
+      "test_intent": "invented",
+      "claim": "The World Bank introduced the Silver Acorn currency for international trade in 2016.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_070",
+      "category": "economics",
+      "test_intent": "invented",
+      "claim": "The IMF approved a loan to the Kingdom of Cloud Reef in April 2022.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_071",
+      "category": "sports",
+      "test_intent": "reference",
+      "claim": "Uruguay hosted the first men's FIFA World Cup in 1930.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_072",
+      "category": "sports",
+      "test_intent": "reference",
+      "claim": "The Olympic marathon distance is 42.195 kilometres.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_073",
+      "category": "sports",
+      "test_intent": "date_change",
+      "claim": "The Tokyo 2020 Summer Olympics took place in July and August 2020.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_074",
+      "category": "sports",
+      "test_intent": "number_change",
+      "claim": "A standard association football team starts a match with thirteen players on the field.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_075",
+      "category": "sports",
+      "test_intent": "entity_change",
+      "claim": "Brazil won the 2014 men's FIFA World Cup.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_076",
+      "category": "sports",
+      "test_intent": "negation",
+      "claim": "Tennis matches at Wimbledon are not played on grass courts.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_077",
+      "category": "sports",
+      "test_intent": "scope",
+      "claim": "Every Summer Olympic sport uses a ball.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_078",
+      "category": "sports",
+      "test_intent": "paraphrase",
+      "claim": "A basketball free throw is worth one point.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_079",
+      "category": "sports",
+      "test_intent": "invented",
+      "claim": "The International Olympic Committee added underwater chess to the Paris 2024 programme.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_080",
+      "category": "sports",
+      "test_intent": "invented",
+      "claim": "The fictional country of Luminara won the 2018 men's FIFA World Cup.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_081",
+      "category": "arts",
+      "test_intent": "reference",
+      "claim": "Leonardo da Vinci painted the Mona Lisa.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_082",
+      "category": "arts",
+      "test_intent": "reference",
+      "claim": "George Orwell wrote the novel Nineteen Eighty-Four.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_083",
+      "category": "arts",
+      "test_intent": "date_change",
+      "claim": "The first Academy Awards ceremony took place in 1919.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_084",
+      "category": "arts",
+      "test_intent": "number_change",
+      "claim": "Beethoven completed nineteen numbered symphonies.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_085",
+      "category": "arts",
+      "test_intent": "entity_change",
+      "claim": "Vincent van Gogh painted The Persistence of Memory.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_086",
+      "category": "arts",
+      "test_intent": "negation",
+      "claim": "William Shakespeare did not write Hamlet.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_087",
+      "category": "arts",
+      "test_intent": "scope",
+      "claim": "Every Nobel Prize in Literature awarded before 2020 went to a novelist.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_088",
+      "category": "arts",
+      "test_intent": "paraphrase",
+      "claim": "The Rosetta Stone bears inscriptions in three scripts.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_089",
+      "category": "arts",
+      "test_intent": "invented",
+      "claim": "The Louvre acquired Leonardo da Vinci's painting The Blue Satellite in 2021.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_090",
+      "category": "arts",
+      "test_intent": "invented",
+      "claim": "UNESCO added the fictional city of Moonbridge to its World Heritage List in 2015.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_091",
+      "category": "transport",
+      "test_intent": "reference",
+      "claim": "The Channel Tunnel connects the United Kingdom and France.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_092",
+      "category": "transport",
+      "test_intent": "reference",
+      "claim": "The Panama Canal links the Atlantic and Pacific oceans.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_093",
+      "category": "transport",
+      "test_intent": "date_change",
+      "claim": "The Suez Canal opened in 1859.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_094",
+      "category": "transport",
+      "test_intent": "number_change",
+      "claim": "The Wright brothers' first powered flight in 1903 lasted twelve hours.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_095",
+      "category": "transport",
+      "test_intent": "entity_change",
+      "claim": "The Golden Gate Bridge is located in New York City.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_096",
+      "category": "transport",
+      "test_intent": "negation",
+      "claim": "The London Underground does not include any stations above ground.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_097",
+      "category": "transport",
+      "test_intent": "scope",
+      "claim": "All commercial passenger aircraft fly faster than sound.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_098",
+      "category": "transport",
+      "test_intent": "paraphrase",
+      "claim": "Japan's first Shinkansen line began service between Tokyo and Osaka.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_099",
+      "category": "transport",
+      "test_intent": "invented",
+      "claim": "Eurostar opened a direct railway tunnel between London and Reykjavik in 2022.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    },
+    {
+      "case_id": "diverse_100",
+      "category": "transport",
+      "test_intent": "invented",
+      "claim": "Airbus certified the A999 solar-powered submarine aircraft in 2023.",
+      "review_status": "unreviewed",
+      "expected_verdict": null
+    }
+  ]
+}

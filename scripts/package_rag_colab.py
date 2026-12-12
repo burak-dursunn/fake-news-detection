@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def build():
     paths = [ROOT / 'src/__init__.py', ROOT / 'configs/verification_sources.json',
-             ROOT / 'requirements-rag.txt']
+             ROOT / 'requirements-rag.txt', ROOT / 'configs/rag_claims_100.json']
     paths += sorted((ROOT / 'src/verification').glob('*.py'))
     paths += [ROOT / 'tests/test_verification.py']
     manifest = {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()

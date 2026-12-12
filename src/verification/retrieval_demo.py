@@ -17,7 +17,7 @@ CASES = [
     ('synthetic_unverifiable', 'On 14 August 2024, WHO approved Project Silver Lantern 742 to distribute mpox vaccines on the Moon.'),
 ]
 
-async def run_cases(root: Path):
+async def run_cases(root: Path, cases=None):
     registry = SourceRegistry.from_file(root / 'configs/verification_sources.json')
     search, extractor = TavilySearch(registry), ArticleExtractor(registry)
     selector = SemanticEvidenceSelector()
@@ -25,7 +25,7 @@ async def run_cases(root: Path):
     service = VerificationService(search=search, extractor=extractor, selector=selector,
         verifier=None, reranker=reranker, candidate_pool_size=20)
     reports = []
-    for case_id, claim in CASES:
+    for case_id, claim in (CASES if cases is None else cases):
         print('\nCASE:', case_id, '\nCLAIM:', claim, flush=True)
         report = {'case_id': case_id, 'claim': claim, 'evidence': [], 'fetch_report': []}
         try:
