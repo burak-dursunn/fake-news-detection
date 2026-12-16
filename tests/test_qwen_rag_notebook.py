@@ -25,6 +25,7 @@ class NotebookTests(unittest.TestCase):
             exec(CELLS[name], self.ns)
         self.ns.update(np=np, tqdm=tqdm, mean=mean)
         exec(CELLS["semantic"][CELLS["semantic"].index("def semantic_scores"):], self.ns)
+        exec(CELLS["inference"].split("@torch.inference_mode")[0],self.ns)
 
     def test_cells(self):
         for name, code in CELLS.items():
@@ -72,8 +73,14 @@ class NotebookTests(unittest.TestCase):
                           json.dumps(dict(event=event,evidence=evidence)))
         self.assertEqual(query("Port 80000 passengers 2018","port passenger report")["status"], "ok")
         for bad in ("2019 port report","2018 port 500","2018 February report"):
-            self.assertFalse(query("port passengers 2018",bad)["predicted"])
-        self.assertFalse(query("port report 2018","2018 report port")["predicted"])
+            result = query("port passengers 2018",bad)
+            self.assertEqual(result["status"],"partial")
+            self.assertEqual(result["roles"],dict(event="port passengers 2018",evidence=None))
+        self.assertEqual(query("port report 2018","2018 report port")["predicted"],["port report 2018"])
+        self.assertFalse(query("port 2017","records 2022")["predicted"])
+        self.assertEqual(query("port 2017","records 2018")["roles"],dict(event=None,evidence="records 2018"))
+        self.assertEqual(query("port 2018",None)["predicted"],["port 2018"])
+        self.assertEqual(assess("queries","port","{\"evidence\":\"records\"}")["predicted"],["records"])
         self.assertFalse(assess("claims","The port was closed in 2014.",
                                 '{"claims":["The port was closed since 2014."]}')["predicted"])
         ref = "Ava did not vote in 2018."
@@ -92,23 +99,64 @@ class NotebookTests(unittest.TestCase):
         with TemporaryDirectory() as tmp:
             inputs = {k:dict(predicted=["Primary only","secondary"]) for k in links}
             inputs["d0"]["predicted"] = []
-            def fake(task,batch,hints=None):
+            def fake(task,batch,hints=None,*,thinking):
                 self.assertEqual(task,"queries")
                 self.assertEqual({text for _,text in batch},{"Primary only"})
                 self.assertNotIn("Hidden",str(hints))
                 raw = "malformed" if hints is None else '{"event":"event","evidence":"records"}'
-                return [dict(id=rid,run_hash="run",task=task,batch_seconds_per_item=1,
+                return [dict(id=rid,run_hash="run",task=task,thinking=thinking,batch_seconds_per_item=1,
                              **self.ns["assessed"](task,text,raw)) for rid,text in batch]
             gen = Mock(side_effect=fake)
             self.ns.update(OUT=Path(tmp),BATCH=15,generate_batch=gen,RUN_HASH="run")
-            results = self.ns["run_chain"](inputs,links)
+            results = self.ns["run_chain"](inputs,links,"thinking_off")
             self.assertEqual(results["d0"]["status"],"missing_primary")
             self.assertEqual(results["d1"]["first_attempt"]["status"],"invalid_json")
-            self.assertEqual(results,self.ns["run_chain"](inputs,links))
+            self.assertEqual(results,self.ns["run_chain"](inputs,links,"thinking_off"))
             self.assertEqual(gen.call_count,2)
+            other = self.ns["run_chain"](inputs,links,"thinking_on")
+            self.assertEqual(gen.call_count,4)
+            self.assertTrue(other["d1"]["thinking"])
+            self.assertFalse(results["d1"]["thinking"])
             inputs["d2"]["predicted"] = ["changed"]
             with self.assertRaises(ValueError):
-                self.ns["run_chain"](inputs,links)
+                self.ns["run_chain"](inputs,links,"thinking_on")
+
+    def test_only_decode_final_answer(self):
+        tok = Mock()
+        tok.convert_tokens_to_ids.side_effect = {"<think>":1,"</think>":2}.__getitem__
+        tok.decode.return_value = '{"claims":[]}'
+        final = self.ns["final_answer"]
+        self.assertIsNone(final([1,3,4],tok,True))
+        self.assertIsNone(final([1,3],tok,False))
+        tok.decode.assert_not_called()
+        for ids,mode in [([1,3,2,5,6],True),([3,2,5,6],True),([5,6],False)]:
+            self.assertEqual(final(ids,tok,mode),'{"claims":[]}')
+            tok.decode.assert_called_with([5,6],skip_special_tokens=True)
+
+    def test_retry_can_only_replace_invalid_role(self):
+        text = "A port reopened."
+        for initial,retry,expected in [
+            ({"event":"port 2023","evidence":"port records"}, {"event":"port open","evidence":"replacement"},
+             {"event":"port open","evidence":"port records"}),
+            ({"event":"port open","evidence":"port records 2023"}, {"event":"replacement","evidence":"open port"},
+             {"event":"port open","evidence":None}),
+            ({"event":"port open","evidence":"port records 2023"}, None,
+             {"event":"port open","evidence":None})]:
+            def row(obj):
+                return dict(id="r",batch_seconds_per_item=1,**self.ns["assessed"]("queries",text,json.dumps(obj)))
+            self.ns["generate_batch"]=Mock(side_effect=[[row(initial)],[row(retry)]])
+            output = self.ns["generate_checked"]("queries",[("r",text)],True)[0]
+            self.assertEqual(output["roles"],expected)
+            self.assertEqual(output["batch_seconds_per_item"],2)
+
+    def test_evidence_only_keeps_its_role(self):
+        r = self.ns["assessed"]("queries","Port data",'{"event":"port 2023","evidence":"port records"}')
+        scored = self.ns["scored_row"]("queries",dict(id="p",input="Port data",source="sample",
+            output=["port records"]),r,{"port records":np.ones(1)})
+        self.assertIsNone(scored["roles"]["event"])
+        self.assertEqual(scored["qwen_metrics"]["first_query_f1"],0)
+        self.assertEqual(scored["qwen_metrics"]["best_query_f1"],1)
+        self.assertEqual(scored["qwen_metrics"]["partial_rate"],1)
 
     def test_all_pairs_scored_even_on_failure(self):
         links = {f"d{i}":f"q{i}" for i in range(15)}
@@ -128,6 +176,25 @@ class NotebookTests(unittest.TestCase):
         self.assertEqual(report["chain"]["missing_primary"],1)
         for key in ("best_query_f1","reference_coverage_cosine"):
             self.assertAlmostEqual(report["chain"]["delta"][key],-1/15)
+
+    def test_paired_comparison_uses_ids_and_keeps_empty_cases(self):
+        def experiment(values):
+            def metrics(x):
+                return {"empty_rate":int(not x),"matched_f1":x}
+            rows = [dict(id=i,task=t,qwen_metrics=metrics(x))
+                    for t in ("claims","queries") for i,x in values]
+            chain = [dict(claim_id=i,chain_metrics=metrics(x),control_metrics=metrics(1))
+                     for i,x in values]
+            return {},rows,chain
+        runs = {"thinking_off":experiment([("a",0),("b",.5)]),
+                "thinking_on":experiment([("b",.25),("a",.75)])}
+        comparison = self.ns["paired_summary"](runs)
+        for key in ("claims","queries","chain"):
+            self.assertEqual(comparison[key]["metrics"]["matched_f1"]["delta"],.25)
+            self.assertEqual(comparison[key]["both_nonempty_metrics"]["matched_f1"]["delta"],-.25)
+        runs["thinking_on"] = experiment([("b",.25)])
+        with self.assertRaises(ValueError):
+            self.ns["paired_summary"](runs)
 
     def test_saved_report_without_matches(self):
         from src.verification.sources import SourceRegistry
