@@ -17,7 +17,9 @@ DATES = re.compile(
     r'(?(iso)|(,?\s+(?P<year>\d{4}))?)\b', re.I)
 NUM = re.compile(r'(?<!\w)\d+(?:,\d{3})*(?:\.\d+)?%?(?!\w)')
 NAME = re.compile(r'\b(?:[A-Z][a-z]+(?:[-’][A-Za-z]+)?|[A-Z]{2,})(?:\s+(?:[A-Z][a-z]+|[A-Z]{2,}|\d+))*\b')
-STOP = set('A An The In On By At During From For It This That After Before As Of To With'.split())
+STOP = set('A An The In On By At During From For It This That After Before As Of To With Every All Each'.split())
+NUMBER_WORDS = {w: str(i) for i, w in enumerate(
+    'zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split())}
 
 
 def extract_dates(text):
@@ -41,12 +43,13 @@ def extract_dates(text):
 
 
 def numbers(text):
-    return {n.replace(',', '') for n in NUM.findall(text)}
+    words = set(re.findall(r'\b[a-z]+\b', text.lower()))
+    return {n.replace(',', '') for n in NUM.findall(text)} | {NUMBER_WORDS[w] for w in words & NUMBER_WORDS.keys()}
 
 
 def analyze_coverage(claim: str, candidates: list[EvidenceChunk]) -> Coverage:
     dates, rest = extract_dates(claim)
-    names = set()
+    names = set(re.findall(r'\b[A-Za-z]+[0-9]+[A-Za-z]*\b|\b[a-z]+://', rest))
     for phrase in NAME.findall(rest):
         parts = phrase.split()
         while parts and parts[0] in STOP:
@@ -70,7 +73,7 @@ def analyze_coverage(claim: str, candidates: list[EvidenceChunk]) -> Coverage:
     missing = {d for d in dates if d not in seen_dates and not (
         d.startswith('--') and any(x.endswith(d[2:]) for x in seen_dates))}
     other = {d for d in seen_dates if not d.startswith('--') and d not in dates}
-    negation = bool(re.search(r"\b(?:not|never|no|without)\b|n['’]t\b", claim, re.I))
+    negation = bool(re.search(r"\b(?:cannot|not|never|no|without)\b|n['’]t\b", claim, re.I))
     status = ('no_passages' if not checks else
               'missing_details' if names - seen_names or nums - seen_nums else
               'date_review' if missing else

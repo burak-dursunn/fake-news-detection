@@ -6,7 +6,9 @@ import os
 from typing import Protocol
 
 import httpx
+from pydantic import ValidationError
 
+from .queries import query_plan
 from .schemas import SearchResult
 from .sources import SourceRegistry
 
@@ -24,26 +26,51 @@ class TavilySearch:
 
     endpoint = "https://api.tavily.com/search"
 
-    def __init__(self, registry: SourceRegistry, *, api_key: str | None = None) -> None:
+    def __init__(self, registry: SourceRegistry, *, api_key: str | None = None, query_budget=2) -> None:
+        self.query_budget = query_budget
         self.registry = registry
         self.api_key = api_key or os.getenv("TAVILY_API_KEY")
 
     async def search(self, claim: str, max_results: int) -> list[SearchResult]:
+        results, _, _ = await self.search_with_report(claim, max_results)
+        return results
+
+    async def search_with_report(self, claim, max_results):
+        queries = query_plan(claim, self.query_budget)
+        groups, warnings = [], []
+        async with httpx.AsyncClient(timeout=25.0) as client:
+            for i, query in enumerate(queries):
+                domains = self.registry.domains_for(claim, specialist=i > 0)
+                try:
+                    groups.append(await self._request(client, query, max_results, domains))
+                except SearchProviderError:
+                    if not i:
+                        raise
+                    warnings.append("Secondary search unavailable")
+        # Interleave the two lists so the original claim cannot exhaust the fetch budget.
+        unique = {}
+        for rank in range(max_results):
+            for group in groups:
+                if rank < len(group):
+                    item = group[rank]
+                    unique.setdefault(str(item.url).split("#")[0], item)
+        return list(unique.values())[:max_results], queries, warnings
+
+    async def _request(self, client, query, max_results, domains):
         if not self.api_key:
             raise SearchProviderError("Tavily search is not configured. Set TAVILY_API_KEY in .env.")
         payload = {
             "api_key": self.api_key,
-            "query": claim,
-            "search_depth": "advanced",
+            "query": query,
+            "search_depth": "basic",
             "max_results": min(max_results, 20),
-            "include_domains": list(self.registry.domains),
+            "include_domains": domains,
             "include_raw_content": False,
             "topic": "general",
         }
         try:
-            async with httpx.AsyncClient(timeout=30.0) as client:
-                response = await client.post(self.endpoint, json=payload)
-                response.raise_for_status()
+            response = await client.post(self.endpoint, json=payload)
+            response.raise_for_status()
         except httpx.HTTPError as error:
             raise SearchProviderError('Tavily search failed; check service availability, credentials and quota.') from error
 
@@ -63,15 +90,18 @@ class TavilySearch:
                 continue
             source = self.registry.match_url(url)
             # Defence in depth: never accept a result outside our allow-list.
-            if source is None:
+            if source is None or source.domain not in domains:
+                continue
+            try:
+                results.append(SearchResult(
+                    title=item.get("title") or "Untitled result",
+                    url=url,
+                    snippet=item.get("content") or "",
+                    source_name=source.name,
+                ))
+            except ValidationError:
                 continue
             seen.add(url)
-            results.append(SearchResult(
-                title=item.get("title") or "Untitled result",
-                url=url,
-                snippet=item.get("content") or "",
-                source_name=source.name,
-            ))
         return results
 
 

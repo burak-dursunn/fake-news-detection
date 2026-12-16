@@ -54,6 +54,11 @@ class EvidenceChunk(BaseModel):
     passage_id: str | None = None
     embedding_rank: int | None = None
     reranker_score: float | None = None
+    bm25_score: float | None = None
+    bm25_rank: int | None = None
+    fusion_score: float | None = None
+    focus_sentence: str | None = None
+    page_number: int | None = None
 
 
 class VerificationResponse(BaseModel):
@@ -70,6 +75,9 @@ class FetchOutcome(BaseModel):
     url: HttpUrl
     status: str
     reason: str | None = None
+    final_url: str | None = None
+    seconds: float | None = None
+    content_type: str | None = None
 
 
 class PassageCheck(BaseModel):
@@ -110,3 +118,8 @@ class RetrievalResponse(BaseModel):
     reranked_candidates: list[EvidenceChunk] = Field(default_factory=list)
     coverage: Coverage | None = None
     rerank_seconds: float | None = None
+    hybrid_candidates: list[EvidenceChunk] = Field(default_factory=list)
+    selected_candidates: list[EvidenceChunk] = Field(default_factory=list)
+    coverage_top_k: Coverage | None = None
+    queries: list[str] = Field(default_factory=list)
+    timings: dict[str, float] = Field(default_factory=dict)

@@ -6,6 +6,7 @@ import numpy as np
 
 from .schemas import EvidenceChunk
 
+RERANK_REV = '2cfc18c9415c912f9d8155881c133215df768a70'
 
 class RerankerError(RuntimeError):
     pass
@@ -23,14 +24,16 @@ class CrossEncoderReranker:
     batch_size: int = 8
     max_length: int = 512
     revision: str | None = None
+    include_title: bool = False
     _model: object | None = field(default=None, repr=False)
 
     def _load_model(self):
         if self._model is None:
             from sentence_transformers import CrossEncoder
             from torch import nn
+            revision = self.revision or (RERANK_REV if self.model_name == 'BAAI/bge-reranker-base' else None)
             self._model = CrossEncoder(self.model_name, max_length=self.max_length,
-                revision=self.revision, activation_fn=nn.Identity(), trust_remote_code=False)
+                revision=revision, activation_fn=nn.Identity(), trust_remote_code=False)
         return self._model
 
     def rank(self, claim, candidates):
@@ -39,7 +42,9 @@ class CrossEncoderReranker:
         try:
             model = self._load_model()
             # Raw relevance logits, not probabilities. Do not overwrite cosine scores.
-            scores = np.asarray(model.predict([(claim, e.text) for e in candidates],
+            pairs = [(claim, (e.title[:160] + '\n' if self.include_title and e.title else '') + e.text)
+                     for e in candidates]
+            scores = np.asarray(model.predict(pairs,
                 batch_size=self.batch_size, show_progress_bar=False,
                 convert_to_numpy=True)).reshape(-1)
             if len(scores) != len(candidates) or not np.isfinite(scores).all():

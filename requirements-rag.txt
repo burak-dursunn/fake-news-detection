@@ -6,3 +6,4 @@ sentence-transformers>=5,<7
 pydantic>=2,<3
 python-dotenv>=1,<2
 numpy>=1.26,<3
+pypdf>=6.4,<8
