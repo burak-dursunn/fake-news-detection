@@ -33,9 +33,11 @@ class NotebookTests(unittest.TestCase):
         self.assertFalse(self.ns["TESTI_BASLAT"] or self.ns["CANLI_ARAMA"])
         self.assertEqual(self.ns["WEB_ADET"], 10)
         self.assertEqual(self.ns["parse_output"]("queries", '{"evidence":"b","event":"a"}'), (["a","b"],"ok"))
-        self.assertEqual(self.ns["parse_output"]("claims", '{"primary":"a","secondary":["b","c","d"]}')[1],
+        self.assertEqual(self.ns["parse_output"]("claims", '{"claims":["a","b","c","d"]}')[1],
                          "invalid_count")
-        self.assertEqual(self.ns["parse_output"]("claims", '{"primary":null,"secondary":[]}'), ([], "ok"))
+        self.assertEqual(self.ns["parse_output"]("claims", '{"claims":[]}'), ([], "ok"))
+        self.assertEqual(self.ns["parse_output"]("claims", '{"claims":["main","extra"]}'),
+                         (["main","extra"],"ok"))
         self.assertEqual(self.ns["parse_output"]("queries", '{"event":"missing evidence"}')[1], "invalid_schema")
 
     def test_context(self):
@@ -73,7 +75,7 @@ class NotebookTests(unittest.TestCase):
             self.assertFalse(query("port passengers 2018",bad)["predicted"])
         self.assertFalse(query("port report 2018","2018 report port")["predicted"])
         self.assertFalse(assess("claims","The port was closed in 2014.",
-                                '{"primary":"The port was closed since 2014.","secondary":[]}')["predicted"])
+                                '{"claims":["The port was closed since 2014."]}')["predicted"])
         ref = "Ava did not vote in 2018."
         pred = "Kay voted in 2019."
         flags = self.ns["review_claim"]([ref],[pred],{t:np.ones(1) for t in (ref,pred)})
